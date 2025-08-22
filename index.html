@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YökBil Quiz - Genel Kültür Soruları</title>
+    
+    <!-- SEO Meta Etiketleri -->
+    <meta name="description" content="YökBil Quiz ile genel kültür bilginizi test edin. Eğlenceli ve öğretici sorularla kendinizi geliştirin.">
+    <meta name="keywords" content="YökBil Quiz, genel kültür, quiz, test, bilgi yarışması, eğitim">
+    <meta name="author" content="Estawky">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://yokbil-quiz.com/">
+    <meta property="og:title" content="YökBil Quiz - Genel Kültür Soruları">
+    <meta property="og:description" content="YökBil Quiz ile genel kültür bilginizi test edin. Eğlenceli ve öğretici sorularla kendinizi geliştirin.">
+    <meta property="og:image" content="https://i.imgur.com/L9KblPG.jpeg">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="https://yokbil-quiz.com/">
+    <meta property="twitter:title" content="YökBil Quiz - Genel Kültür Soruları">
+    <meta property="twitter:description" content="YökBil Quiz ile genel kültür bilginizi test edin. Eğlenceli ve öğretici sorularla kendinizi geliştirin.">
+    <meta property="twitter:image" content="https://i.imgur.com/L9KblPG.jpeg">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="https://i.imgur.com/L9KblPG.jpeg">
+    <link rel="apple-touch-icon" href="https://i.imgur.com/L9KblPG.jpeg">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Özel Tailwind konfigürasyonu */
+        .quiz-card {
+            backdrop-filter: blur(10px);
+            background: rgba(31, 41, 55, 0.9);
+        }
+        .option-hover {
+            transition: all 0.3s ease;
+        }
+        .option-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-gray-900 to-gray-800 text-white">
+    <div id="app" class="container mx-auto px-4 py-8">
+        <!-- Logo ve Başlık -->
+        <header class="flex items-center justify-between mb-8">
+            <div class="flex items-center">
+                <img src="https://i.imgur.com/L9KblPG.jpeg" alt="YökBil Quiz Logo" class="w-32 h-auto rounded-lg shadow-lg">
+                <h1 class="sr-only">YökBil Quiz</h1>
+            </div>
+        </header>
+
+        <!-- Ana Quiz Alanı -->
+        <div id="quizContainer" class="max-w-2xl mx-auto">
+            <!-- İlerleme Çubuğu -->
+            <div class="mb-6">
+                <div class="flex justify-between text-sm text-gray-400 mb-2">
+                    <span>İlerleme</span>
+                    <span id="progressText">0/0</span>
+                </div>
+                <div class="w-full bg-gray-700 rounded-full h-2">
+                    <div id="progressBar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Soru Kartı -->
+            <div id="questionCard" class="quiz-card rounded-2xl p-6 shadow-xl mb-6">
+                <!-- Soru Görseli -->
+                <div id="questionImage" class="mb-4 hidden">
+                    <img id="questionImg" class="w-full max-w-md mx-auto rounded-lg shadow-md" alt="Soru görseli">
+                </div>
+
+                <!-- Soru Metni -->
+                <h2 id="questionText" class="text-xl font-semibold text-white mb-6 text-center"></h2>
+
+                <!-- Şıklar -->
+                <div class="space-y-3">
+                    <button id="optionA" class="option-hover w-full text-left p-4 rounded-xl border-2 border-gray-600 hover:border-blue-400 transition-all">
+                        <span class="font-bold text-blue-500 mr-3">A)</span>
+                        <span id="optionAText" class="text-white"></span>
+                    </button>
+                    <button id="optionB" class="option-hover w-full text-left p-4 rounded-xl border-2 border-gray-600 hover:border-blue-400 transition-all">
+                        <span class="font-bold text-blue-500 mr-3">B)</span>
+                        <span id="optionBText" class="text-white"></span>
+                    </button>
+                </div>
+
+                <!-- Açıklama -->
+                <div id="explanation" class="mt-4 p-3 bg-gray-700 rounded-lg hidden">
+                    <p id="explanationText" class="text-sm text-gray-300"></p>
+                </div>
+
+                <!-- Sonraki Buton -->
+                <button id="nextButton" class="w-full mt-6 py-3 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-lg transition-colors hidden">
+                    Sonraki Soru
+                </button>
+            </div>
+        </div>
+
+        <!-- Skor Ekranı -->
+        <div id="scoreScreen" class="max-w-2xl mx-auto text-center hidden">
+            <div class="quiz-card rounded-2xl p-8 shadow-xl">
+                <h2 class="text-3xl font-bold text-white mb-4">Quiz Tamamlandı!</h2>
+                <div class="text-6xl font-bold text-blue-500 mb-4" id="finalScore">0/0</div>
+                <p id="scoreMessage" class="text-xl text-gray-400 mb-6"></p>
+                <div class="bg-gray-700 rounded-lg p-4 mb-6">
+                    <p class="text-sm text-gray-400 mb-2">En İyi Skorun:</p>
+                    <p class="text-2xl font-bold text-blue-500" id="highScore">0</p>
+                </div>
+                <button id="playAgain" class="px-6 py-3 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors">
+                    Tekrar Oyna
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="fixed bottom-0 left-0 right-0 bg-gray-900/80 backdrop-blur-sm border-t border-gray-800">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row items-center justify-between max-w-2xl mx-auto">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <img src="https://i.imgur.com/L9KblPG.jpeg" alt="YökBil Quiz Logo" class="w-8 h-8 rounded-lg mr-3">
+                    <p class="text-gray-400 text-sm">
+                        ❤️ Estawky tarafından geliştirilmiştir
+                    </p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="https://discord.gg/tr" target="_blank" 
+                       class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-sm rounded-lg transition-all hover:scale-105">
+                        <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515a.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0a12.64 12.64 0 0 0-.617-1.25a.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057a19.9 19.9 0 0 0 5.993 3.03a.078.078 0 0 0 .084-.028a14.09 14.09 0 0 0 1.226-1.994a.076.076 0 0 0-.041-.106a13.107 13.107 0 0 1-1.872-.892a.077.077 0 0 1-.008-.128a10.2 10.2 0 0 0 .372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127a12.299 12.299 0 0 1-1.873.892a.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028a19.839 19.839 0 0 0 6.002-3.03a.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.956-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419c0-1.333.955-2.419 2.157-2.419c1.21 0 2.176 1.096 2.157 2.42c0 1.333-.946 2.418-2.157 2.418z"/>
+                        </svg>
+                        Topluluğumuza Katıl
+                    </a>
+                    <a href="https://x.com/estawky" target="_blank" 
+                       class="inline-flex items-center px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-sm rounded-lg transition-all hover:scale-105">
+                        <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                        @estawky
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Ana içerik için padding bottom ekliyoruz -->
+    <div class="pb-24"></div>
+
+    <script>
+        // Quiz verilerini burada tanımlayabilirsiniz
+        // Her soru için: question, options (A ve B), correctAnswer, explanation, image (opsiyonel)
+        const quizData = [
+            {
+                question: "Bu kedinin ismi nedir?",
+                options: {
+                    A: "Mia",
+                    B: "Rainbow"
+                },
+                correctAnswer: "A",
+                explanation: "Patrondur kendisi",
+                image: "https://i.imgur.com/pwsVq4E.jpeg"
+            },
+            {
+                question: "Orta Doğu Teknik Üniversitesi Elektrik ve Elektronik Mühendisliği bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %20,1 – Erkek %79,9",
+                    B: "Kız %79,9 – Erkek %20,1"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=106110021"
+            },
+            {
+                question: "KYK yurtları güvenli mi?",
+                options: {
+                    A: "Evet",
+                    B: "Hayır"
+                },
+                correctAnswer: "B",
+                explanation: "Başınıza herşey gelebilir..."
+            },
+            {
+                question: "Bu fotoğraf kime aittir?",
+                options: {
+                    A: "Yaren Döner",
+                    B: "Ben Hexo"
+                },
+                correctAnswer: "A",
+                explanation: "Babayı bilenler bilir...",
+                image: "https://i.imgur.com/mgojuTf.jpeg"
+            },
+            {
+                question: "Hacettepe Üniversitesi İstatistik bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %64,9 – Erkek %35,1",
+                    B: "Kız %35,1 – Erkek %64,9"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?p=1010&pr=1&y=104810353"
+            },
+            {
+                question: "İstanbul Üniversitesi Edebiyat Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %60,5 – Erkek %39,5",
+                    B: "Kız %39,5 – Erkek %60,5"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=105610001"
+            },
+            {
+                question: "Boğaziçi Üniversitesi İşletme bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %49,8 – Erkek %50,2",
+                    B: "Kız %50,2 – Erkek %49,8"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=104510001"
+            },
+            {
+                question: "Ege Üniversitesi İstatistik bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %47,7 – Erkek %52,3",
+                    B: "Kız %52,3 – Erkek %47,7"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?p=1010&pr=1&y=103410227"
+            },
+            {
+                question: "Hacettepe Üniversitesi İstatistik bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %64,9 – Erkek %35,1",
+                    B: "Kız %35,1 – Erkek %64,9"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?p=1010&pr=1&y=104810353"
+            },
+            {
+                question: "Karadeniz Teknik Üniversitesi Yönetim Bilişim Sistemleri bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %55 – Erkek %45",
+                    B: "Kız %50 – Erkek %50"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?p=1010&pr=1&y=106211112"
+            },
+            {
+                question: "Sabancı Üniversitesi Mühendislik bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %53,5 – Erkek %46,5",
+                    B: "Kız %46,5 – Erkek %53,5"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?p=1010&pr=1&y=205110092"
+            },
+            {
+                question: "İstanbul Teknik Üniversitesi Makine Mühendisliği bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %12,3 – Erkek %87,7",
+                    B: "Kız %87,7 – Erkek %12,3"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=1010&y=105510441"
+            },
+            {
+                question: "Ankara Üniversitesi Veterinerlik Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %60,6 – Erkek %39,4",
+                    B: "Kız %39,4 – Erkek %60,6"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?p=1010&pr=1&y=101110784"
+            },
+            {
+                question: "Yüksek İhtisas Üniversitesi Tıp Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %52,5 – Erkek %47,5",
+                    B: "Kız %47,5 – Erkek %52,5"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=1010&y=207910033"
+            },
+            {
+                question: "Anadolu Üniversitesi İşletme bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %29,2 – Erkek %70,8",
+                    B: "Kız %70,8 – Erkek %29,2"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=1010&y=101010855"
+            },
+            {
+                question: "Ankara Üniversitesi Hukuk Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %29,2 – Erkek %70,8",
+                    B: "Kız %70,8 – Erkek %29,2"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=1010&y=101110563"
+            },
+            {
+                question: "İstanbul Atlas Üniversitesi Hukuk Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %47,83 – Erkek %52,17",
+                    B: "Kız %52,17 – Erkek %47,83"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=209310054"
+            },
+            {
+                question: "İstanbul Üniversitesi Edebiyat Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %60,5 – Erkek %39,5",
+                    B: "Kız %39,5 – Erkek %60,5"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=105610001"
+            },
+            {
+                question: "Hacettepe Üniversitesi Edebiyat Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %41,7 – Erkek %58,3",
+                    B: "Kız %58,3 – Erkek %41,7"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=104810001"
+            },
+            {
+                question: "Boğaziçi Üniversitesi İşletme bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %49,8 – Erkek %50,2",
+                    B: "Kız %50,2 – Erkek %49,8"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=104510001"
+            },
+            {
+                question: "Sabancı Üniversitesi Mühendislik ve Doğa Bilimleri Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %45,6 – Erkek %54,4",
+                    B: "Kız %54,4 – Erkek %45,6"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=205110001"
+            },
+            {
+                question: "İstanbul Teknik Üniversitesi Elektrik-Elektronik Mühendisliği bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %74,7 – Erkek %25,3",
+                    B: "Kız %25,3 – Erkek %74,7"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=105510021"
+            },
+            {
+                question: "Orta Doğu Teknik Üniversitesi Elektrik ve Elektronik Mühendisliği bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %20,1 – Erkek %79,9",
+                    B: "Kız %79,9 – Erkek %20,1"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=106110021"
+            },
+            {
+                question: "Koç Üniversitesi Elektrik Elektronik Mühendisliği bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %69,8 – Erkek %30,2",
+                    B: "Kız %30,2 – Erkek %69,8"
+                },
+                correctAnswer: "B",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=2010&y=104710021"
+            },
+
+            {
+                question: "Bayburt Üniversitesi İlahiyat Fakültesi'nde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %54,7 – Erkek %45,3",
+                    B: "Kız %45,3 – Erkek %54,7"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=1010&y=101810132"
+            },
+            {
+                question: "Bayburt Üniversitesi Türk Dili ve Edebiyatı bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %67,7 – Erkek %32,3",
+                    B: "Kız %32,3 – Erkek %67,7"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=1010&y=101810195"
+            },
+            {
+                question: "Bayburt Üniversitesi Hemşirelik bölümünde kız ve erkek öğrenci oranları nasıldır?",
+                options: {
+                    A: "Kız %61,0 – Erkek %39,0",
+                    B: "Kız %39,0 – Erkek %61,0"
+                },
+                correctAnswer: "A",
+                explanation: "Detaylı bilgi için: https://yokatlas.yok.gov.tr/lisans-panel.php?m=1&p=1010&y=101810132"
+            },
+            {
+                question: "ÖSYM (Ölçme, Seçme ve Yerleştirme Merkezi) hangi yıl kurulmuştur?",
+                options: {
+                    A: "1974",
+                    B: "1981"
+                },
+                correctAnswer: "A",
+                explanation: "ÖSYM, 19 Kasım 1974 tarihinde Üniversitelerarası Öğrenci Seçme ve Yerleştirme Merkezi (ÜSYM) adıyla kurulmuştur."
+            },
+            {
+                question: "2024 YKS sınavında TYT'de kaç dakika süre verilecektir?",
+                options: {
+                    A: "165 dakika",
+                    B: "135 dakika"
+                },
+                correctAnswer: "B",
+                explanation: "2024 YKS'de TYT süresi 135 dakika olarak belirlenmiştir."
+            },
+            {
+                question: "2024 YKS sınavında AYT'de kaç soru sorulacaktır?",
+                options: {
+                    A: "120 soru",
+                    B: "160 soru"
+                },
+                correctAnswer: "A",
+                explanation: "2024 YKS'de AYT'de toplam 120 soru sorulacaktır."
+            },
+            {
+                question: "2024 YKS başvuru ücreti ne kadardır? (TYT + AYT)",
+                options: {
+                    A: "600 TL",
+                    B: "500 TL"
+                },
+                correctAnswer: "B",
+                explanation: "2024 YKS başvuru ücreti TYT için 320 TL, AYT için 180 TL olmak üzere toplam 500 TL'dir."
+            }
+        ];
+
+        // DOM elementlerini seçme
+        const elements = {
+            questionCard: document.getElementById('questionCard'),
+            questionText: document.getElementById('questionText'),
+            questionImage: document.getElementById('questionImage'),
+            questionImg: document.getElementById('questionImg'),
+            optionA: document.getElementById('optionA'),
+            optionB: document.getElementById('optionB'),
+            optionAText: document.getElementById('optionAText'),
+            optionBText: document.getElementById('optionBText'),
+            explanation: document.getElementById('explanation'),
+            explanationText: document.getElementById('explanationText'),
+            nextButton: document.getElementById('nextButton'),
+            progressText: document.getElementById('progressText'),
+            progressBar: document.getElementById('progressBar'),
+            quizContainer: document.getElementById('quizContainer'),
+            scoreScreen: document.getElementById('scoreScreen'),
+            finalScore: document.getElementById('finalScore'),
+            scoreMessage: document.getElementById('scoreMessage'),
+            highScore: document.getElementById('highScore'),
+            playAgain: document.getElementById('playAgain')
+        };
+
+        // Quiz durumu
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let isAnswered = false;
+
+        // Sayfa yüklendiğinde
+        document.addEventListener('DOMContentLoaded', function() {
+            // LocalStorage'dan en iyi skoru yükle
+            loadHighScore();
+            // İlk soruyu göster
+            showQuestion();
+        });
+
+
+
+        // En iyi skoru localStorage'dan yükleme
+        function loadHighScore() {
+            const highScore = localStorage.getItem('yokbil_highscore') || 0;
+            elements.highScore.textContent = highScore;
+        }
+
+        // En iyi skoru localStorage'a kaydetme
+        function saveHighScore(newScore) {
+            const currentHighScore = parseInt(localStorage.getItem('yokbil_highscore') || 0);
+            if (newScore > currentHighScore) {
+                localStorage.setItem('yokbil_highscore', newScore);
+                elements.highScore.textContent = newScore;
+            }
+        }
+
+        // Soruyu gösterme fonksiyonu
+        function showQuestion() {
+            const question = quizData[currentQuestionIndex];
+
+            // Soru metnini güncelle
+            elements.questionText.textContent = question.question;
+
+            // Şıkları güncelle
+            elements.optionAText.textContent = question.options.A;
+            elements.optionBText.textContent = question.options.B;
+
+            // Görseli kontrol et ve göster
+            if (question.image) {
+                elements.questionImg.src = question.image;
+                elements.questionImage.classList.remove('hidden');
+            } else {
+                elements.questionImage.classList.add('hidden');
+            }
+
+            // İlerlemeyi güncelle
+            updateProgress();
+
+            // Açıklama ve sonraki butonu gizle
+            elements.explanation.classList.add('hidden');
+            elements.nextButton.classList.add('hidden');
+
+            // Butonları resetle
+            resetOptions();
+
+            // Event listener'ları ekle
+            elements.optionA.addEventListener('click', () => selectAnswer('A'));
+            elements.optionB.addEventListener('click', () => selectAnswer('B'));
+
+            isAnswered = false;
+        }
+
+        // Şıkları resetleme
+        function resetOptions() {
+            const classes = 'option-hover w-full text-left p-4 rounded-xl border-2 border-gray-600 hover:border-blue-400 transition-all';
+            elements.optionA.className = classes;
+            elements.optionB.className = classes;
+        }
+
+        // Cevap seçme fonksiyonu
+        function selectAnswer(selected) {
+            if (isAnswered) return;
+
+            isAnswered = true;
+            selectedAnswer = selected;
+            const question = quizData[currentQuestionIndex];
+            const correctAnswer = question.correctAnswer;
+
+            // Cevap stili sınıfları
+            const correctClasses = 'w-full text-left p-4 rounded-xl border-2 border-green-500 bg-green-900/30';
+            const wrongClasses = 'w-full text-left p-4 rounded-xl border-2 border-red-500 bg-red-900/30';
+
+            // Şıkları doğru/yanlış renklendir
+            if (selected === correctAnswer) {
+                // Doğru cevap
+                score++;
+                if (selected === 'A') {
+                    elements.optionA.className = correctClasses;
+                } else {
+                    elements.optionB.className = correctClasses;
+                }
+            } else {
+                // Yanlış cevap - hem seçileni hem doğrusu göster
+                if (selected === 'A') {
+                    elements.optionA.className = wrongClasses;
+                    elements.optionB.className = correctClasses;
+                } else {
+                    elements.optionA.className = correctClasses;
+                    elements.optionB.className = wrongClasses;
+                }
+            }
+
+            // Açıklamayı göster
+            elements.explanationText.textContent = question.explanation;
+            elements.explanation.classList.remove('hidden');
+
+            // Sonraki butonu göster
+            elements.nextButton.classList.remove('hidden');
+        }
+
+        // İlerlemeyi güncelleme
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / quizData.length) * 100;
+            elements.progressBar.style.width = progress + '%';
+            elements.progressText.textContent = `${currentQuestionIndex + 1}/${quizData.length}`;
+        }
+
+        // Sonraki soruya geçme
+        elements.nextButton.addEventListener('click', function() {
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showScore();
+            }
+        });
+
+        // Skor ekranını gösterme
+        function showScore() {
+            // Quiz container'ı gizle
+            elements.quizContainer.classList.add('hidden');
+
+            // Final skoru göster
+            elements.finalScore.textContent = `${score}/${quizData.length}`;
+
+            // Skor mesajını belirle
+            let message = '';
+            const percentage = (score / quizData.length) * 100;
+
+            if (percentage === 100) {
+                message = 'Mükemmel! Tüm soruları doğru bildiniz! 🎉';
+            } else if (percentage >= 75) {
+                message = 'Harika! Çok iyi bir skor! 👏';
+            } else if (percentage >= 50) {
+                message = 'Fena değil! Biraz daha çalışabilirsin 📚';
+            } else {
+                message = 'Biraz daha çalışmalısın 💪';
+            }
+
+            elements.scoreMessage.textContent = message;
+
+            // En iyi skoru kaydet ve göster
+            saveHighScore(score);
+
+            // Skor ekranını göster
+            elements.scoreScreen.classList.remove('hidden');
+        }
+
+        // Tekrar oyna butonu
+        elements.playAgain.addEventListener('click', function() {
+            // Tüm değişkenleri resetle
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            isAnswered = false;
+
+            // Skor ekranını gizle
+            elements.scoreScreen.classList.add('hidden');
+
+            // Quiz container'ı göster
+            elements.quizContainer.classList.remove('hidden');
+
+            // İlk soruyu göster
+            showQuestion();
+        });
+
+        // Klavye kontrolleri
+        document.addEventListener('keydown', function(event) {
+            if (!isAnswered) {
+                if (event.key === 'a' || event.key === 'A') {
+                    selectAnswer('A');
+                } else if (event.key === 'b' || event.key === 'B') {
+                    selectAnswer('B');
+                }
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                elements.nextButton.click();
+            }
+        });
+    </script>
+</body>
+</html>
